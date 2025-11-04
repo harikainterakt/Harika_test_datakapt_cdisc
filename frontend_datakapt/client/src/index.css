@@ -1,0 +1,151 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: hsl(0, 0%, 100%);
+  --foreground: hsl(210, 60%, 20%);
+  --muted: hsl(210, 40%, 90%);
+  --muted-foreground: hsl(210, 20%, 46%);
+  --popover: hsl(0, 0%, 100%);
+  --popover-foreground: hsl(210, 60%, 20%);
+  --card: hsl(0, 0%, 100%);
+  --card-foreground: hsl(210, 60%, 20%);
+  --border: hsl(210, 40%, 90%);
+  --input: hsl(210, 40%, 90%);
+  --primary: hsl(210, 60%, 20%);
+  --primary-foreground: hsl(0, 0%, 98%);
+  --secondary: hsl(210, 40%, 90%);
+  --secondary-foreground: hsl(210, 20%, 46%);
+  --accent: hsl(210, 40%, 90%);
+  --accent-foreground: hsl(210, 20%, 46%);
+  --destructive: hsl(0, 84%, 60%);
+  --destructive-foreground: hsl(210, 40%, 98%);
+  --ring: hsl(210, 60%, 20%);
+  --radius: 0.5rem;
+  
+  /* Brand Colors */
+  --primary-blue: hsl(210, 60%, 20%);
+  --darker-blue: hsl(210, 70%, 15%);
+  --light-bg-blue: hsl(210, 40%, 90%);
+  --secondary-blue: hsl(210, 45%, 55%);
+  --tertiary-blue: hsl(210, 60%, 75%);
+  --light-blue: hsl(210, 70%, 80%);
+  
+  /* Updated clinical colors */
+  --clinical-blue: hsl(210, 60%, 20%);
+  --clinical-deep: hsl(210, 70%, 15%);
+  --clinical-success: hsl(142, 76%, 36%);
+  --clinical-slate: hsl(210, 20%, 46%);
+  --clinical-bg: hsl(210, 40%, 90%);
+  --clinical-text: hsl(210, 60%, 20%);
+}
+
+.dark {
+  --background: hsl(210, 70%, 15%);
+  --foreground: hsl(0, 0%, 98%);
+  --muted: hsl(210, 40%, 25%);
+  --muted-foreground: hsl(210, 20%, 64%);
+  --popover: hsl(210, 70%, 15%);
+  --popover-foreground: hsl(0, 0%, 98%);
+  --card: hsl(210, 70%, 15%);
+  --card-foreground: hsl(0, 0%, 98%);
+  --border: hsl(210, 40%, 25%);
+  --input: hsl(210, 40%, 25%);
+  --primary: hsl(210, 60%, 75%);
+  --primary-foreground: hsl(210, 70%, 15%);
+  --secondary: hsl(210, 40%, 25%);
+  --secondary-foreground: hsl(0, 0%, 98%);
+  --accent: hsl(210, 40%, 25%);
+  --accent-foreground: hsl(0, 0%, 98%);
+  --destructive: hsl(0, 62.8%, 30.6%);
+  --destructive-foreground: hsl(0, 0%, 98%);
+  --ring: hsl(210, 60%, 75%);
+  
+  /* Brand Colors - Dark Mode */
+  --primary-blue: hsl(210, 60%, 75%);
+  --darker-blue: hsl(210, 70%, 15%);
+  --light-bg-blue: hsl(210, 40%, 25%);
+  --secondary-blue: hsl(210, 45%, 55%);
+  --tertiary-blue: hsl(210, 60%, 75%);
+  --light-blue: hsl(210, 70%, 80%);
+  
+  /* Updated clinical colors - Dark Mode */
+  --clinical-blue: hsl(210, 60%, 75%);
+  --clinical-deep: hsl(210, 70%, 15%);
+  --clinical-success: hsl(142, 76%, 36%);
+  --clinical-slate: hsl(210, 20%, 64%);
+  --clinical-bg: hsl(210, 40%, 25%);
+  --clinical-text: hsl(0, 0%, 98%);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply font-sans antialiased bg-background text-foreground;
+  }
+}
+
+@layer components {
+  .clinical-card {
+    @apply bg-card border border-border rounded-lg shadow-sm;
+  }
+  
+  .clinical-header {
+    @apply px-6 py-4 border-b border-border;
+  }
+  
+  .clinical-content {
+    @apply px-6 py-4;
+  }
+  
+  .clinical-btn-primary {
+    @apply bg-clinical-blue text-white hover:bg-clinical-deep transition-colors;
+  }
+  
+  .clinical-btn-secondary {
+    @apply border border-clinical-blue text-clinical-blue hover:bg-clinical-blue hover:text-white transition-colors;
+  }
+  
+  .clinical-progress-bar {
+    @apply w-full bg-muted rounded-full h-2;
+  }
+  
+  .clinical-progress-fill {
+    @apply bg-clinical-success h-2 rounded-full transition-all duration-300;
+  }
+  
+  .clinical-status-complete {
+    @apply bg-clinical-success text-white;
+  }
+  
+  .clinical-status-progress {
+    @apply bg-clinical-blue text-white;
+  }
+  
+  .clinical-status-pending {
+    @apply bg-muted-foreground text-white;
+  }
+  
+  .clinical-tooltip {
+    @apply absolute z-10 px-3 py-2 text-sm bg-popover border border-border rounded-md shadow-md;
+  }
+}
+
+@layer utilities {
+  .animate-pulse-subtle {
+    animation: pulse-subtle 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+  
+  @keyframes pulse-subtle {
+    0%, 100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.8;
+    }
+  }
+}

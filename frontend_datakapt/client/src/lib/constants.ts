@@ -1,0 +1,76 @@
+export const CDISC_DOMAINS = [
+  { code: "DM", name: "Demographics", class: "Special Purpose" },
+  { code: "AE", name: "Adverse Events", class: "Events" },
+  { code: "CM", name: "Concomitant Medications", class: "Interventions" },
+  { code: "VS", name: "Vital Signs", class: "Findings" },
+  { code: "LB", name: "Laboratory Test Results", class: "Findings" },
+  { code: "EG", name: "ECG Test Results", class: "Findings" },
+  { code: "PE", name: "Physical Examination", class: "Findings" },
+  { code: "MH", name: "Medical History", class: "Events" },
+  { code: "EX", name: "Exposure", class: "Interventions" },
+  { code: "DS", name: "Disposition", class: "Events" },
+  { code: "SV", name: "Subject Visits", class: "Special Purpose" },
+  { code: "CO", name: "Comments", class: "Special Purpose" },
+  { code: "SE", name: "Subject Elements", class: "Special Purpose" },
+  { code: "DV", name: "Protocol Deviations", class: "Events" },
+  { code: "PR", name: "Procedures", class: "Interventions" },
+  { code: "QS", name: "Questionnaires", class: "Findings" },
+  { code: "SC", name: "Subject Characteristics", class: "Special Purpose" },
+  { code: "DA", name: "Drug Accountability", class: "Interventions" },
+  { code: "DD", name: "Death Details", class: "Events" },
+  { code: "DI", name: "Disease Information", class: "Events" },
+  { code: "FA", name: "Findings About", class: "Findings" },
+  { code: "IE", name: "Inclusion/Exclusion", class: "Events" },
+  { code: "IS", name: "Immunogenicity Specimens", class: "Findings" },
+  { code: "MB", name: "Microbiology", class: "Findings" },
+  { code: "ML", name: "Meal Data", class: "Events" },
+  { code: "PC", name: "Pharmacokinetics Concentrations", class: "Findings" },
+  { code: "PP", name: "Pharmacokinetics Parameters", class: "Findings" },
+  { code: "RS", name: "Disease Response", class: "Findings" },
+  { code: "SU", name: "Substance Use", class: "Events" },
+  { code: "TA", name: "Trial Arms", class: "Trial Design" },
+  { code: "TD", name: "Trial Disease Assessments", class: "Trial Design" },
+  { code: "TE", name: "Trial Elements", class: "Trial Design" },
+  { code: "TI", name: "Trial Inclusion/Exclusion", class: "Trial Design" },
+  { code: "TM", name: "Trial Disease Milestones", class: "Trial Design" },
+  { code: "TS", name: "Trial Summary", class: "Trial Design" },
+  { code: "TV", name: "Trial Visits", class: "Trial Design" },
+  { code: "TU", name: "Tumor Identification", class: "Findings" },
+  { code: "TR", name: "Tumor Results", class: "Findings" },
+];
+
+export const VALIDATION_SEVERITIES = [
+  { value: "error", label: "Error", color: "text-red-500" },
+  { value: "warning", label: "Warning", color: "text-yellow-500" },
+  { value: "info", label: "Info", color: "text-blue-500" },
+];
+
+export const PROJECT_PHASES = [
+  { value: "I", label: "Phase I" },
+  { value: "II", label: "Phase II" },
+  { value: "III", label: "Phase III" },
+  { value: "IV", label: "Phase IV" },
+];
+
+export const THERAPEUTIC_AREAS = [
+  "Oncology",
+  "Cardiology",
+  "Neurology",
+  "Respiratory",
+  "Gastroenterology",
+  "Endocrinology",
+  "Infectious Disease",
+  "Psychiatry",
+  "Dermatology",
+  "Ophthalmology",
+  "Other",
+];
+
+export const CDISC_EXPLANATIONS = {
+  CDASH: "Clinical Data Acquisition Standards Harmonization (CDASH) provides a standard way to collect clinical trial data in electronic Case Report Forms (eCRFs).",
+  SDTM: "Study Data Tabulation Model (SDTM) is a standard structure for organizing and formatting data to streamline the regulatory review process.",
+  ADAM: "Analysis Data Model (ADaM) provides a standard structure for analysis datasets that support statistical analysis and reporting.",
+  DEFINE: "Define-XML provides comprehensive metadata for clinical datasets, including variable definitions, controlled terminology, and computational algorithms.",
+  SEND: "Standard for Exchange of Nonclinical Data (SEND) is the required format for animal study data submissions to regulatory authorities.",
+  INHAND: "International Harmonization of Nomenclature and Diagnostic Criteria (INHAND) provides standardized terminology for pathology findings in nonclinical studies.",
+};

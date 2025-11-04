@@ -1,0 +1,1495 @@
+# Datakapt CDISC Platform - Technical Specification
+## Complete Development Guide for Engineering Team
+
+---
+
+## 📋 Table of Contents
+
+1. [System Architecture Overview](#system-architecture-overview)
+2. [Core Services Specification](#core-services-specification)
+3. [Database Design](#database-design)
+4. [API Specifications](#api-specifications)
+5. [AI/ML Pipeline Architecture](#aiml-pipeline-architecture)
+6. [Security & Compliance Requirements](#security--compliance-requirements)
+7. [Performance Requirements](#performance-requirements)
+8. [Integration Specifications](#integration-specifications)
+9. [Development Guidelines](#development-guidelines)
+10. [Testing Strategy](#testing-strategy)
+11. [Deployment Architecture](#deployment-architecture)
+12. [Monitoring & Observability](#monitoring--observability)
+
+---
+
+## System Architecture Overview
+
+### High-Level Architecture Design
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│                          Client Layer                                │
+│  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐  ┌────────────┐│
+│  │   Web App   │  │ Mobile PWA  │  │  API Clients │  │  Partners  ││
+│  └─────────────┘  └─────────────┘  └─────────────┘  └────────────┘│
+└─────────────────────────────────────────────────────────────────────┘
+                                    │
+                                    ▼
+┌─────────────────────────────────────────────────────────────────────┐
+│                         API Gateway Layer                            │
+│  ┌──────────────────────────────────────────────────────────────┐  │
+│  │  Kong/AWS API Gateway - Rate Limiting, Auth, Load Balancing  │  │
+│  └──────────────────────────────────────────────────────────────┘  │
+└─────────────────────────────────────────────────────────────────────┘
+                                    │
+                                    ▼
+┌─────────────────────────────────────────────────────────────────────┐
+│                      Microservices Layer                             │
+│  ┌────────────┐  ┌────────────┐  ┌────────────┐  ┌──────────────┐ │
+│  │  Protocol  │  │   CDISC    │  │ Validation │  │  Submission  │ │
+│  │  Service   │  │  Service   │  │  Service   │  │   Service    │ │
+│  └────────────┘  └────────────┘  └────────────┘  └──────────────┘ │
+│  ┌────────────┐  ┌────────────┐  ┌────────────┐  ┌──────────────┐ │
+│  │    User    │  │   File     │  │ Analytics  │  │ Notification │ │
+│  │  Service   │  │  Service   │  │  Service   │  │   Service    │ │
+│  └────────────┘  └────────────┘  └────────────┘  └──────────────┘ │
+└─────────────────────────────────────────────────────────────────────┘
+                                    │
+                                    ▼
+┌─────────────────────────────────────────────────────────────────────┐
+│                         AI/ML Layer                                  │
+│  ┌──────────────────────────────────────────────────────────────┐  │
+│  │          Hakase AI Platform (Multi-Model Orchestration)       │  │
+│  │  ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌──────────────┐ │  │
+│  │  │  Claude  │  │  GPT-4   │  │   PaLM   │  │ Custom CDISC │ │  │
+│  │  │  Model   │  │  Model   │  │  Model   │  │    Models    │ │  │
+│  │  └──────────┘  └──────────┘  └──────────┘  └──────────────┘ │  │
+│  └──────────────────────────────────────────────────────────────┘  │
+└─────────────────────────────────────────────────────────────────────┘
+                                    │
+                                    ▼
+┌─────────────────────────────────────────────────────────────────────┐
+│                         Data Layer                                   │
+│  ┌────────────┐  ┌────────────┐  ┌────────────┐  ┌──────────────┐ │
+│  │ PostgreSQL │  │  MongoDB   │  │   Redis    │  │Elasticsearch │ │
+│  │ (Metadata) │  │(Documents) │  │  (Cache)   │  │   (Search)   │ │
+│  └────────────┘  └────────────┘  └────────────┘  └──────────────┘ │
+│  ┌─────────────────────────────────────────────────────────────┐   │
+│  │                    S3 Object Storage                         │   │
+│  └─────────────────────────────────────────────────────────────┘   │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+### Technology Stack Decisions
+
+#### Frontend Stack
+- **Framework**: Next.js 14 with App Router
+- **UI Library**: Shadcn/ui + Tailwind CSS
+- **State Management**: Zustand + React Query
+- **Real-time**: Socket.io client
+- **Charts/Visualization**: D3.js, Plotly
+- **Forms**: React Hook Form + Zod
+- **PWA**: Workbox for offline capability
+
+#### Backend Stack
+- **Primary Language**: Python 3.11+ (FastAPI)
+- **Secondary**: Node.js (specific services)
+- **API Framework**: FastAPI with Pydantic
+- **Task Queue**: Celery with Redis
+- **WebSockets**: Socket.io
+- **File Processing**: Apache Spark (large datasets)
+
+#### AI/ML Stack
+- **Orchestration**: LangChain
+- **Vector Database**: Pinecone
+- **Model Serving**: TorchServe, TensorFlow Serving
+- **Training Pipeline**: Kubeflow
+- **Feature Store**: Feast
+
+#### Infrastructure Stack
+- **Container**: Docker, Kubernetes (EKS)
+- **Service Mesh**: Istio
+- **Message Queue**: RabbitMQ, Kafka
+- **Monitoring**: Prometheus, Grafana
+- **Logging**: ELK Stack
+- **Tracing**: Jaeger
+
+---
+
+## Core Services Specification
+
+### 1. Protocol Intelligence Service
+
+#### Service Overview
+```yaml
+Service Name: protocol-intelligence-service
+Type: Microservice
+Language: Python (FastAPI)
+Database: PostgreSQL + MongoDB
+Dependencies: AI/ML Layer, File Service
+```
+
+#### Core Functionalities
+```yaml
+Protocol Analysis:
+  - PDF parsing and OCR
+  - Section identification
+  - Data extraction
+  - Structured output generation
+
+Intelligence Generation:
+  - Study design analysis
+  - Endpoint extraction
+  - Visit schedule mapping
+  - Cost estimation
+  - Risk assessment
+  - Feasibility scoring
+
+API Endpoints:
+  POST /api/v1/protocol/upload
+  GET  /api/v1/protocol/{id}/analysis
+  POST /api/v1/protocol/{id}/optimize
+  GET  /api/v1/protocol/{id}/feasibility
+  GET  /api/v1/protocol/{id}/budget
+  POST /api/v1/protocol/{id}/export
+```
+
+#### Data Flow
+```
+1. Client uploads protocol PDF
+2. File Service stores in S3
+3. Protocol Service queues extraction job
+4. AI Layer processes document
+5. Results stored in PostgreSQL
+6. Real-time updates via WebSocket
+7. Final analysis available via API
+```
+
+### 2. CDISC Transformation Service
+
+#### Service Overview
+```yaml
+Service Name: cdisc-transformation-service
+Type: Microservice
+Language: Python (FastAPI)
+Database: PostgreSQL
+Dependencies: AI/ML Layer, Validation Service
+```
+
+#### Core Functionalities
+```yaml
+CDASH Generation:
+  - CRF template creation
+  - Field annotation
+  - Skip logic generation
+  - Validation rules
+
+SDTM Transformation:
+  - Domain identification
+  - Variable mapping
+  - Derivation execution
+  - Relationship management
+
+ADaM Creation:
+  - Dataset specification
+  - Parameter coding
+  - Analysis flags
+  - Traceability matrix
+
+API Endpoints:
+  POST /api/v1/cdash/generate
+  GET  /api/v1/cdash/{study_id}/forms
+  POST /api/v1/sdtm/transform
+  GET  /api/v1/sdtm/{study_id}/domains
+  POST /api/v1/adam/create
+  GET  /api/v1/adam/{study_id}/datasets
+```
+
+### 3. Validation Service
+
+#### Service Overview
+```yaml
+Service Name: validation-service
+Type: Microservice
+Language: Python (FastAPI)
+Database: PostgreSQL + Redis
+Dependencies: Rule Engine, AI/ML Layer
+```
+
+#### Core Functionalities
+```yaml
+Real-time Validation:
+  - Field-level checks
+  - Cross-field validation
+  - Domain consistency
+  - Business rules
+
+Batch Validation:
+  - Complete dataset validation
+  - Regulatory compliance
+  - Cross-domain integrity
+  - Performance optimization
+
+Educational Mode:
+  - Plain English messages
+  - Fix suggestions
+  - Learning resources
+  - Progress tracking
+
+API Endpoints:
+  POST /api/v1/validate/realtime
+  POST /api/v1/validate/batch
+  GET  /api/v1/validate/{job_id}/results
+  POST /api/v1/validate/autofix
+  GET  /api/v1/validate/rules
+  POST /api/v1/validate/custom-rule
+```
+
+### 4. User Management Service
+
+#### Service Overview
+```yaml
+Service Name: user-service
+Type: Microservice
+Language: Node.js (Express)
+Database: PostgreSQL
+Dependencies: Auth Provider, Notification Service
+```
+
+#### Core Functionalities
+```yaml
+Authentication:
+  - JWT-based auth
+  - OAuth2 integration
+  - MFA support
+  - Session management
+
+Authorization:
+  - Role-based access
+  - Study-level permissions
+  - Feature flags
+  - API key management
+
+User Management:
+  - Profile management
+  - Team collaboration
+  - Preferences
+  - Activity tracking
+
+API Endpoints:
+  POST /api/v1/auth/login
+  POST /api/v1/auth/logout
+  POST /api/v1/auth/refresh
+  GET  /api/v1/users/profile
+  PUT  /api/v1/users/profile
+  POST /api/v1/teams/create
+  POST /api/v1/teams/{id}/invite
+```
+
+### 5. File Processing Service
+
+#### Service Overview
+```yaml
+Service Name: file-service
+Type: Microservice
+Language: Python (FastAPI)
+Database: MongoDB
+Storage: S3
+Dependencies: Virus Scanner, Format Converters
+```
+
+#### Core Functionalities
+```yaml
+File Operations:
+  - Upload with streaming
+  - Virus scanning
+  - Format detection
+  - Conversion pipeline
+  - Compression
+
+Storage Management:
+  - S3 integration
+  - Lifecycle policies
+  - CDN distribution
+  - Backup strategies
+
+Processing Pipeline:
+  - Queue management
+  - Parallel processing
+  - Progress tracking
+  - Error handling
+
+API Endpoints:
+  POST /api/v1/files/upload
+  GET  /api/v1/files/{id}/download
+  POST /api/v1/files/{id}/convert
+  GET  /api/v1/files/{id}/status
+  DELETE /api/v1/files/{id}
+```
+
+---
+
+## Database Design
+
+### PostgreSQL Schema (Core Business Data)
+
+#### Studies Table
+```sql
+studies
+- id: UUID PRIMARY KEY
+- organization_id: UUID REFERENCES organizations(id)
+- protocol_id: UUID REFERENCES protocols(id)
+- name: VARCHAR(255) NOT NULL
+- phase: ENUM('I', 'II', 'III', 'IV')
+- status: ENUM('draft', 'active', 'completed', 'archived')
+- therapeutic_area: VARCHAR(100)
+- start_date: DATE
+- end_date: DATE
+- created_at: TIMESTAMP
+- updated_at: TIMESTAMP
+- metadata: JSONB
+```
+
+#### Protocols Table
+```sql
+protocols
+- id: UUID PRIMARY KEY
+- organization_id: UUID REFERENCES organizations(id)
+- version: VARCHAR(50)
+- upload_file_id: UUID
+- analysis_status: ENUM('pending', 'processing', 'completed', 'failed')
+- analysis_results: JSONB
+- optimization_suggestions: JSONB
+- created_at: TIMESTAMP
+- updated_at: TIMESTAMP
+```
+
+#### CDISC Datasets Table
+```sql
+cdisc_datasets
+- id: UUID PRIMARY KEY
+- study_id: UUID REFERENCES studies(id)
+- type: ENUM('CDASH', 'SDTM', 'ADaM', 'SEND')
+- domain: VARCHAR(10)
+- version: VARCHAR(20)
+- status: ENUM('draft', 'validated', 'final')
+- metadata: JSONB
+- created_at: TIMESTAMP
+- updated_at: TIMESTAMP
+```
+
+#### Validation Results Table
+```sql
+validation_results
+- id: UUID PRIMARY KEY
+- dataset_id: UUID REFERENCES cdisc_datasets(id)
+- run_id: UUID
+- rule_id: VARCHAR(100)
+- severity: ENUM('error', 'warning', 'info')
+- message: TEXT
+- location: JSONB
+- fix_available: BOOLEAN
+- fix_applied: BOOLEAN
+- created_at: TIMESTAMP
+```
+
+### MongoDB Schema (Documents & Unstructured Data)
+
+#### Protocol Documents Collection
+```javascript
+{
+  _id: ObjectId,
+  protocol_id: UUID,
+  original_file: {
+    name: String,
+    size: Number,
+    mime_type: String,
+    s3_key: String
+  },
+  extracted_content: {
+    title: String,
+    sections: [{
+      name: String,
+      content: String,
+      page_numbers: [Number]
+    }],
+    tables: [{
+      name: String,
+      data: Array,
+      page_number: Number
+    }]
+  },
+  ai_analysis: {
+    summary: String,
+    key_points: [String],
+    extracted_data: Object
+  },
+  created_at: Date,
+  updated_at: Date
+}
+```
+
+#### CRF Forms Collection
+```javascript
+{
+  _id: ObjectId,
+  study_id: UUID,
+  form_name: String,
+  form_oid: String,
+  version: String,
+  fields: [{
+    field_oid: String,
+    field_name: String,
+    cdash_annotation: String,
+    data_type: String,
+    controlled_terminology: String,
+    validation_rules: [Object],
+    skip_logic: Object
+  }],
+  layout: Object,
+  created_at: Date,
+  updated_at: Date
+}
+```
+
+### Redis Cache Structure
+
+#### Session Cache
+```
+session:{user_id} -> {
+  token: String,
+  permissions: Array,
+  active_study: UUID,
+  preferences: Object
+}
+TTL: 24 hours
+```
+
+#### Validation Cache
+```
+validation:{dataset_id}:{version} -> {
+  results: Array,
+  summary: Object,
+  timestamp: Date
+}
+TTL: 1 hour
+```
+
+#### AI Model Cache
+```
+ai:prediction:{model}:{input_hash} -> {
+  result: Object,
+  confidence: Number,
+  timestamp: Date
+}
+TTL: 7 days
+```
+
+---
+
+## API Specifications
+
+### API Design Principles
+
+1. **RESTful Design**: Follow REST conventions
+2. **Versioning**: URL-based versioning (/api/v1/)
+3. **Pagination**: Cursor-based for large datasets
+4. **Filtering**: Query parameter based
+5. **Response Format**: Consistent JSON structure
+6. **Error Handling**: RFC 7807 Problem Details
+
+### Standard Response Format
+
+#### Success Response
+```json
+{
+  "status": "success",
+  "data": {
+    // Response data
+  },
+  "meta": {
+    "timestamp": "2024-01-15T10:30:00Z",
+    "version": "1.0",
+    "request_id": "uuid"
+  }
+}
+```
+
+#### Error Response
+```json
+{
+  "status": "error",
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Validation failed",
+    "details": [
+      {
+        "field": "endpoint",
+        "message": "Required field missing"
+      }
+    ]
+  },
+  "meta": {
+    "timestamp": "2024-01-15T10:30:00Z",
+    "request_id": "uuid"
+  }
+}
+```
+
+### Core API Endpoints
+
+#### Protocol Intelligence APIs
+```yaml
+Upload Protocol:
+  POST /api/v1/protocols/upload
+  Headers:
+    - Authorization: Bearer {token}
+    - Content-Type: multipart/form-data
+  Body:
+    - file: Binary
+    - study_phase: String
+    - therapeutic_area: String
+  Response:
+    - protocol_id: UUID
+    - status: String
+    - estimated_time: Integer
+
+Get Analysis Results:
+  GET /api/v1/protocols/{protocol_id}/analysis
+  Headers:
+    - Authorization: Bearer {token}
+  Query Parameters:
+    - include: Array[String] (sections to include)
+  Response:
+    - protocol_id: UUID
+    - analysis: Object
+    - recommendations: Array
+    - score: Object
+
+Generate Optimization:
+  POST /api/v1/protocols/{protocol_id}/optimize
+  Headers:
+    - Authorization: Bearer {token}
+  Body:
+    - optimization_goals: Array[String]
+    - constraints: Object
+  Response:
+    - optimizations: Array
+    - potential_savings: Object
+    - implementation_plan: Object
+```
+
+#### CDISC Transformation APIs
+```yaml
+Generate CDASH Forms:
+  POST /api/v1/studies/{study_id}/cdash/generate
+  Headers:
+    - Authorization: Bearer {token}
+  Body:
+    - protocol_id: UUID
+    - form_selection: Array[String]
+    - customizations: Object
+  Response:
+    - forms: Array[Object]
+    - annotations: Object
+    - validation_rules: Object
+
+Transform to SDTM:
+  POST /api/v1/studies/{study_id}/sdtm/transform
+  Headers:
+    - Authorization: Bearer {token}
+  Body:
+    - source_data: Object
+    - mapping_rules: Object
+    - target_version: String
+  Response:
+    - job_id: UUID
+    - status: String
+    - estimated_completion: DateTime
+
+Create ADaM Datasets:
+  POST /api/v1/studies/{study_id}/adam/create
+  Headers:
+    - Authorization: Bearer {token}
+  Body:
+    - sdtm_datasets: Array[String]
+    - analysis_plan: Object
+    - derivations: Object
+  Response:
+    - datasets: Array[Object]
+    - traceability: Object
+    - validation_status: Object
+```
+
+#### Validation APIs
+```yaml
+Validate Dataset:
+  POST /api/v1/validation/validate
+  Headers:
+    - Authorization: Bearer {token}
+  Body:
+    - dataset_id: UUID
+    - validation_level: String
+    - rule_sets: Array[String]
+  Response:
+    - validation_id: UUID
+    - status: String
+    - summary: Object
+    - issues: Array[Object]
+
+Auto-Fix Issues:
+  POST /api/v1/validation/{validation_id}/autofix
+  Headers:
+    - Authorization: Bearer {token}
+  Body:
+    - issue_ids: Array[UUID]
+    - fix_strategy: String
+  Response:
+    - fixed_count: Integer
+    - failed_count: Integer
+    - results: Array[Object]
+```
+
+### WebSocket Events
+
+#### Real-time Updates
+```yaml
+Connection:
+  URL: wss://api.datakapt.com/ws
+  Auth: Token in query parameter
+
+Events:
+  Client -> Server:
+    - subscribe: {type: String, id: UUID}
+    - unsubscribe: {type: String, id: UUID}
+  
+  Server -> Client:
+    - progress: {type: String, id: UUID, progress: Number}
+    - complete: {type: String, id: UUID, result: Object}
+    - error: {type: String, id: UUID, error: Object}
+    - notification: {type: String, message: String}
+```
+
+---
+
+## AI/ML Pipeline Architecture
+
+### Hakase AI Platform Architecture
+
+#### Model Orchestration Layer
+```yaml
+Model Registry:
+  - Model versioning
+  - A/B testing capability
+  - Performance tracking
+  - Automatic rollback
+
+Available Models:
+  - Claude 3 (via API)
+  - GPT-4 (via API)
+  - PaLM 2 (via API)
+  - Custom CDISC models (self-hosted)
+  - Domain-specific models
+
+Model Selection Logic:
+  - Task-based routing
+  - Cost optimization
+  - Latency requirements
+  - Accuracy thresholds
+```
+
+#### Training Pipeline
+```yaml
+Data Collection:
+  - 500K+ clinical trials
+  - Continuous updates
+  - Quality filtering
+  - Privacy compliance
+
+Feature Engineering:
+  - Protocol features
+  - CDISC patterns
+  - Therapeutic area specifics
+  - Regulatory requirements
+
+Model Training:
+  - Distributed training
+  - Hyperparameter tuning
+  - Cross-validation
+  - Model evaluation
+
+Deployment:
+  - Blue-green deployment
+  - Canary releases
+  - Performance monitoring
+  - Automated rollback
+```
+
+#### Inference Pipeline
+```yaml
+Request Flow:
+  1. API receives request
+  2. Feature extraction
+  3. Model selection
+  4. Parallel inference (if needed)
+  5. Result aggregation
+  6. Confidence scoring
+  7. Response formatting
+
+Optimization:
+  - Request batching
+  - Model caching
+  - GPU utilization
+  - Latency monitoring
+```
+
+### Custom CDISC Models
+
+#### Protocol Analysis Model
+```yaml
+Input: Protocol PDF
+Output: Structured protocol data
+Architecture: Transformer-based
+Training Data: 50K+ annotated protocols
+Accuracy Target: >95%
+```
+
+#### CDASH Annotation Model
+```yaml
+Input: Form fields
+Output: CDASH annotations
+Architecture: BERT-based classifier
+Training Data: 100K+ annotated forms
+Accuracy Target: >98%
+```
+
+#### SDTM Mapping Model
+```yaml
+Input: Source data + metadata
+Output: SDTM mappings
+Architecture: Sequence-to-sequence
+Training Data: 200K+ validated mappings
+Accuracy Target: >95%
+```
+
+#### Validation Intelligence Model
+```yaml
+Input: Dataset + rules
+Output: Issues + fixes
+Architecture: Rule-based + ML hybrid
+Training Data: 1M+ validation results
+Accuracy Target: >99%
+```
+
+---
+
+## Security & Compliance Requirements
+
+### Security Architecture
+
+#### Authentication & Authorization
+```yaml
+Authentication:
+  - JWT tokens (RS256)
+  - Token expiry: 24 hours
+  - Refresh token: 7 days
+  - MFA via TOTP
+
+Authorization:
+  - RBAC implementation
+  - Study-level permissions
+  - API key management
+  - OAuth2 for partners
+
+Session Management:
+  - Secure session storage
+  - Concurrent session limits
+  - Session timeout: 30 min
+  - Activity tracking
+```
+
+#### Data Encryption
+```yaml
+At Rest:
+  - AES-256 encryption
+  - Encrypted S3 buckets
+  - Encrypted databases
+  - Key rotation: 90 days
+
+In Transit:
+  - TLS 1.3 minimum
+  - Certificate pinning
+  - Perfect forward secrecy
+  - HSTS enabled
+
+Application Level:
+  - Field-level encryption
+  - Tokenization for PII
+  - Secure key storage (AWS KMS)
+  - Audit logging
+```
+
+### Compliance Requirements
+
+#### HIPAA Compliance
+```yaml
+Technical Safeguards:
+  - Access controls
+  - Audit logs
+  - Integrity controls
+  - Transmission security
+
+Administrative Safeguards:
+  - Security officer designation
+  - Workforce training
+  - Access management
+  - Security assessments
+
+Physical Safeguards:
+  - Data center compliance
+  - Workstation security
+  - Device controls
+  - Media handling
+```
+
+#### 21 CFR Part 11
+```yaml
+Electronic Records:
+  - Audit trails
+  - Record retention
+  - Data integrity
+  - Change control
+
+Electronic Signatures:
+  - User authentication
+  - Non-repudiation
+  - Signature manifestation
+  - Signature linking
+```
+
+#### GDPR Compliance
+```yaml
+Data Protection:
+  - Privacy by design
+  - Data minimization
+  - Purpose limitation
+  - Consent management
+
+User Rights:
+  - Right to access
+  - Right to rectification
+  - Right to erasure
+  - Data portability
+```
+
+### Security Monitoring
+```yaml
+Real-time Monitoring:
+  - Intrusion detection
+  - Anomaly detection
+  - DDoS protection
+  - Rate limiting
+
+Security Scanning:
+  - Vulnerability scanning
+  - Penetration testing
+  - Code analysis
+  - Dependency scanning
+
+Incident Response:
+  - Response plan
+  - Alert escalation
+  - Forensic capability
+  - Recovery procedures
+```
+
+---
+
+## Performance Requirements
+
+### Response Time Requirements
+```yaml
+API Response Times:
+  - Simple queries: <100ms (p95)
+  - Complex queries: <500ms (p95)
+  - File upload: <2s for 10MB
+  - Batch operations: <5s initiation
+
+Page Load Times:
+  - Initial load: <2s
+  - Subsequent loads: <500ms
+  - Time to interactive: <3s
+  - Core Web Vitals: All green
+
+Processing Times:
+  - Protocol analysis: <5 minutes
+  - CDASH generation: <30 seconds
+  - SDTM transformation: <2 minutes/domain
+  - Validation: <1 minute/dataset
+```
+
+### Scalability Requirements
+```yaml
+Concurrent Users:
+  - Support 10,000 concurrent users
+  - 100,000 daily active users
+  - 1M total users
+
+Data Volume:
+  - 10TB total storage
+  - 100GB daily ingestion
+  - 1M files stored
+  - 10M API calls/day
+
+Throughput:
+  - 1000 requests/second
+  - 100 file uploads/minute
+  - 50 concurrent AI inferences
+  - 500 validation jobs/hour
+```
+
+### Availability Requirements
+```yaml
+Uptime SLA:
+  - 99.9% availability
+  - <45 minutes downtime/month
+  - Zero data loss
+  - RPO: 1 hour, RTO: 2 hours
+
+Disaster Recovery:
+  - Multi-region deployment
+  - Automated failover
+  - Data replication
+  - Backup verification
+```
+
+---
+
+## Integration Specifications
+
+### EDC System Integrations
+
+#### Medidata Rave
+```yaml
+Integration Type: REST API + SFTP
+Authentication: OAuth2
+Data Format: ODM-XML
+Sync Frequency: Real-time + daily batch
+Features:
+  - Study metadata sync
+  - Form definitions import
+  - Data export/import
+  - User synchronization
+```
+
+#### Veeva Vault
+```yaml
+Integration Type: REST API
+Authentication: API Key
+Data Format: JSON
+Sync Frequency: Real-time
+Features:
+  - Document management
+  - TMF integration
+  - Study startup
+  - Inspection readiness
+```
+
+#### REDCap
+```yaml
+Integration Type: REST API
+Authentication: Token-based
+Data Format: JSON/CSV
+Sync Frequency: On-demand
+Features:
+  - Project import/export
+  - Data dictionary sync
+  - Form builder integration
+  - Data migration
+```
+
+### Laboratory System Integrations
+
+#### LabCorp/Quest
+```yaml
+Integration Type: HL7/FHIR
+Authentication: Certificate-based
+Data Format: HL7v2, FHIR R4
+Sync Frequency: Real-time
+Features:
+  - Result import
+  - Order management
+  - Reference ranges
+  - Unit standardization
+```
+
+### Statistical Software
+
+#### SAS Integration
+```yaml
+Integration Type: File-based + API
+Data Format: SAS7BDAT, XPT
+Features:
+  - Dataset import/export
+  - Program execution
+  - Macro library access
+  - Log parsing
+```
+
+#### R Integration
+```yaml
+Integration Type: API + Rserve
+Data Format: RDS, CSV
+Features:
+  - Script execution
+  - Package management
+  - Result visualization
+  - Reproducible research
+```
+
+---
+
+## Development Guidelines
+
+### Code Organization
+
+#### Repository Structure
+```
+datakapt-platform/
+├── services/
+│   ├── protocol-service/
+│   ├── cdisc-service/
+│   ├── validation-service/
+│   ├── user-service/
+│   └── shared/
+├── frontend/
+│   ├── web-app/
+│   ├── mobile-pwa/
+│   └── shared-components/
+├── ai-ml/
+│   ├── models/
+│   ├── training/
+│   └── inference/
+├── infrastructure/
+│   ├── terraform/
+│   ├── kubernetes/
+│   └── monitoring/
+└── docs/
+```
+
+### Coding Standards
+
+#### Python Standards
+```yaml
+Style Guide: PEP 8 + Black formatter
+Type Hints: Required for all functions
+Docstrings: Google style
+Testing: Pytest with 90% coverage
+Linting: Flake8 + Pylint
+Security: Bandit scanning
+```
+
+#### TypeScript Standards
+```yaml
+Style Guide: Airbnb + Prettier
+Type Safety: Strict mode enabled
+Documentation: TSDoc
+Testing: Jest + React Testing Library
+Linting: ESLint
+Bundle Size: <500KB initial
+```
+
+### API Development
+
+#### Endpoint Design
+```yaml
+Naming Convention:
+  - Use nouns for resources
+  - Use verbs for actions
+  - Plural for collections
+  - Consistent casing
+
+Versioning Strategy:
+  - URL-based (/api/v1/)
+  - Deprecation notices
+  - Backward compatibility
+  - Migration guides
+
+Documentation:
+  - OpenAPI 3.0 spec
+  - Interactive docs
+  - Code examples
+  - SDKs generation
+```
+
+### Database Guidelines
+
+#### Query Optimization
+```yaml
+Best Practices:
+  - Use indexes effectively
+  - Avoid N+1 queries
+  - Implement pagination
+  - Use query profiling
+  - Cache expensive queries
+
+Migration Strategy:
+  - Version control migrations
+  - Rollback capability
+  - Data validation
+  - Zero-downtime deploys
+```
+
+---
+
+## Testing Strategy
+
+### Testing Pyramid
+
+#### Unit Tests (60%)
+```yaml
+Coverage Target: 90%
+Frameworks:
+  - Python: Pytest
+  - TypeScript: Jest
+  - React: Testing Library
+
+Focus Areas:
+  - Business logic
+  - Data transformations
+  - Utility functions
+  - API endpoints
+```
+
+#### Integration Tests (30%)
+```yaml
+Coverage Target: 80%
+Frameworks:
+  - API: Pytest + Requests
+  - Database: Testcontainers
+  - Services: Docker Compose
+
+Focus Areas:
+  - API contracts
+  - Database operations
+  - Service communication
+  - External integrations
+```
+
+#### E2E Tests (10%)
+```yaml
+Coverage Target: Critical paths
+Frameworks:
+  - Playwright
+  - Cypress (backup)
+
+Focus Areas:
+  - User workflows
+  - Critical paths
+  - Cross-browser
+  - Mobile testing
+```
+
+### Performance Testing
+
+#### Load Testing
+```yaml
+Tool: K6 / Locust
+Scenarios:
+  - Normal load: 1000 concurrent users
+  - Peak load: 5000 concurrent users
+  - Stress test: Find breaking point
+  - Soak test: 24-hour sustained load
+
+Metrics:
+  - Response time (p50, p95, p99)
+  - Error rate (<0.1%)
+  - Throughput
+  - Resource utilization
+```
+
+#### AI Model Testing
+```yaml
+Accuracy Testing:
+  - Test datasets
+  - Confusion matrices
+  - Precision/Recall
+  - F1 scores
+
+Performance Testing:
+  - Inference latency
+  - Throughput
+  - Memory usage
+  - GPU utilization
+
+Robustness Testing:
+  - Edge cases
+  - Adversarial inputs
+  - Data drift detection
+  - Model degradation
+```
+
+### Security Testing
+
+#### Application Security
+```yaml
+SAST (Static):
+  - SonarQube
+  - Semgrep
+  - Language-specific tools
+
+DAST (Dynamic):
+  - OWASP ZAP
+  - Burp Suite
+  - Custom scripts
+
+Dependency Scanning:
+  - Snyk
+  - Dependabot
+  - License compliance
+```
+
+---
+
+## Deployment Architecture
+
+### Infrastructure as Code
+
+#### Terraform Configuration
+```yaml
+Resources:
+  - VPC with public/private subnets
+  - EKS cluster with node groups
+  - RDS Multi-AZ instances
+  - ElastiCache clusters
+  - S3 buckets with lifecycle
+  - CloudFront distribution
+  - WAF rules
+
+Environments:
+  - Development
+  - Staging
+  - Production
+  - DR (Disaster Recovery)
+```
+
+### Kubernetes Architecture
+
+#### Cluster Configuration
+```yaml
+Node Groups:
+  - System: 3 nodes (t3.large)
+  - API: Auto-scaling 3-20 (c5.xlarge)
+  - AI/ML: GPU nodes 2-10 (g4dn.xlarge)
+  - Jobs: Spot instances 0-50 (m5.large)
+
+Namespaces:
+  - system (ingress, monitoring)
+  - api-services
+  - ai-services
+  - job-processing
+  - data-pipeline
+```
+
+#### Service Deployment
+```yaml
+Deployment Strategy:
+  - Blue-Green for APIs
+  - Canary for AI models
+  - Rolling for workers
+
+Resource Limits:
+  API Services:
+    - CPU: 500m-2000m
+    - Memory: 512Mi-2Gi
+  
+  AI Services:
+    - CPU: 2000m-8000m
+    - Memory: 4Gi-16Gi
+    - GPU: 1 (when needed)
+
+Auto-scaling:
+  - HPA based on CPU/Memory
+  - VPA for right-sizing
+  - Cluster autoscaler
+  - Custom metrics (queue depth)
+```
+
+### CI/CD Pipeline
+
+#### GitLab CI Configuration
+```yaml
+Stages:
+  - lint
+  - test
+  - build
+  - security-scan
+  - deploy-staging
+  - integration-test
+  - deploy-production
+
+Pipeline Rules:
+  - Feature branches: lint + test
+  - Main branch: full pipeline
+  - Tags: production deploy
+  - Hotfix: expedited pipeline
+
+Deployment Process:
+  - Docker build + push
+  - Helm chart update
+  - ArgoCD sync
+  - Health checks
+  - Smoke tests
+```
+
+---
+
+## Monitoring & Observability
+
+### Metrics Collection
+
+#### Application Metrics
+```yaml
+Prometheus Metrics:
+  - Request rate/latency/errors
+  - Business metrics
+  - Queue depths
+  - Cache hit rates
+  - Model performance
+
+Custom Metrics:
+  - Studies created/completed
+  - Validation accuracy
+  - User engagement
+  - Feature usage
+```
+
+#### Infrastructure Metrics
+```yaml
+System Metrics:
+  - CPU/Memory/Disk
+  - Network I/O
+  - Container metrics
+  - Database performance
+  - Cache statistics
+
+Cloud Metrics:
+  - AWS CloudWatch
+  - Cost tracking
+  - Resource utilization
+  - API Gateway metrics
+```
+
+### Logging Architecture
+
+#### Centralized Logging
+```yaml
+Log Collection:
+  - Fluentd/Fluent Bit
+  - CloudWatch Logs
+  - S3 long-term storage
+
+Log Format:
+  - Structured JSON
+  - Correlation IDs
+  - User context
+  - Request tracing
+
+Log Analysis:
+  - Elasticsearch
+  - Kibana dashboards
+  - Alert rules
+  - Log insights
+```
+
+### Distributed Tracing
+
+#### Jaeger Implementation
+```yaml
+Trace Collection:
+  - OpenTelemetry SDK
+  - Automatic instrumentation
+  - Custom spans
+  - Context propagation
+
+Trace Analysis:
+  - Request flow visualization
+  - Latency breakdown
+  - Error tracking
+  - Performance bottlenecks
+```
+
+### Alerting Strategy
+
+#### Alert Configuration
+```yaml
+Critical Alerts (Page):
+  - Service down
+  - Error rate >5%
+  - Data loss risk
+  - Security breach
+
+Warning Alerts (Slack):
+  - High latency
+  - Resource usage >80%
+  - Failed jobs
+  - Validation failures
+
+Info Alerts (Email):
+  - Daily summaries
+  - Weekly reports
+  - Cost alerts
+  - Usage trends
+```
+
+---
+
+## Appendix: Quick Reference
+
+### Service Communication Matrix
+```yaml
+Protocol Service:
+  - Calls: AI Platform, File Service
+  - Called by: Web App, API Gateway
+
+CDISC Service:
+  - Calls: AI Platform, Validation Service
+  - Called by: Web App, Protocol Service
+
+Validation Service:
+  - Calls: Rule Engine, AI Platform
+  - Called by: CDISC Service, Web App
+
+User Service:
+  - Calls: Notification Service
+  - Called by: All services
+```
+
+### Environment Variables
+```yaml
+Common:
+  - ENVIRONMENT (dev|staging|prod)
+  - LOG_LEVEL (debug|info|warn|error)
+  - API_VERSION
+  - CORS_ORIGINS
+
+Service Specific:
+  - DATABASE_URL
+  - REDIS_URL
+  - S3_BUCKET
+  - AI_API_KEYS
+  - ENCRYPTION_KEY
+```
+
+### Health Check Endpoints
+```yaml
+All Services:
+  GET /health/live - Kubernetes liveness
+  GET /health/ready - Kubernetes readiness
+  GET /metrics - Prometheus metrics
+  GET /version - Service version info
+```
+
+---
+
+This technical specification provides a comprehensive blueprint for building the Datakapt CDISC Platform. Each section is designed to give the development team clear guidance on architecture, implementation details, and best practices without including actual code.
+
+The specification covers all critical aspects from system architecture to deployment, ensuring the team has everything needed to begin development of a robust, scalable, and compliant clinical data standardization platform.
